@@ -1,0 +1,6 @@
+{
+  "id": "buzz-badges-plugin",
+  "name": "Color swatches",
+  "apiVersion": 1,
+  "description": "Render {{swatch #hex [label] [on #backdrop]}} in messages as a color chip, including inside tables, with a hover card showing hex, RGB, HSL, HSV and OKLCH."
+}
