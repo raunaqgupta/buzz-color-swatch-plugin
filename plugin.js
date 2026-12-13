@@ -1,4 +1,4 @@
-// Color swatches for Buzz.
+// Color swatches for Buzz (buzz-color-swatch-plugin).
 // Renders inline syntax in message text (prose, lists and table cells):
 //   {{swatch #0000000d}}             color chip + the color's hex
 //   {{swatch #0000000d black-a5}}    color chip + a label

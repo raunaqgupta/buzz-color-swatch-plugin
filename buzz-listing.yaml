@@ -1,0 +1,9 @@
+tagline: Inline color swatches in messages
+description: |
+  `{{swatch #hex [label] [on #backdrop]}}` renders as a color chip inline,
+  including inside Markdown tables. Hover a swatch to see it as HEX, RGB,
+  HSL, HSV and OKLCH.
+category: productivity
+tags: [color, design, swatches]
+links:
+  docs: https://github.com/raunaqgupta/buzz-color-swatch-plugin#readme
