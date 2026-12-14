@@ -39,6 +39,55 @@ export function rgba(hex) {
   return { r: n(0), g: n(2), b: n(4), a: h.length === 8 ? n(6) / 255 : 1 };
 }
 
+/** Parse a computed CSS color ("rgb(…)", "rgba(…)", "color(srgb …)"). */
+function cssColor(value) {
+  const nums = (value || "").match(/[\d.]+%?/g);
+  if (!nums || nums.length < 3) return null;
+  const srgb = value.startsWith("color(");
+  const ch = (v) => (srgb ? parseFloat(v) * 255 : parseFloat(v));
+  const a = nums[3] === undefined ? 1 : nums[3].endsWith("%") ? parseFloat(nums[3]) / 100 : parseFloat(nums[3]);
+  return { r: ch(nums[0]), g: ch(nums[1]), b: ch(nums[2]), a };
+}
+
+/** `top` drawn over an opaque `bottom`. */
+function over(top, bottom) {
+  const mix = (k) => top[k] * top.a + bottom[k] * (1 - top.a);
+  return { r: mix("r"), g: mix("g"), b: mix("b"), a: 1 };
+}
+
+function luminance({ r, g, b }) {
+  const lin = (v) => {
+    v /= 255;
+    return v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4;
+  };
+  return 0.2126 * lin(r) + 0.7152 * lin(g) + 0.0722 * lin(b);
+}
+
+export function contrast(x, y) {
+  const [hi, lo] = [luminance(x), luminance(y)].sort((a, b) => b - a);
+  return (hi + 0.05) / (lo + 0.05);
+}
+
+/** The opaque color actually showing behind `el`: its own and its ancestors'
+ * backgrounds, composited from the page up. */
+function effectiveBackground(el) {
+  const layers = [];
+  for (let node = el; node && node.nodeType === 1; node = node.parentElement) {
+    const c = cssColor(getComputedStyle(node).backgroundColor);
+    if (c && c.a > 0) {
+      layers.push(c);
+      if (c.a >= 1) break;
+    }
+  }
+  const dark = document.documentElement.classList.contains("dark");
+  let bg = dark ? { r: 0, g: 0, b: 0, a: 1 } : { r: 255, g: 255, b: 255, a: 1 };
+  for (let i = layers.length - 1; i >= 0; i--) bg = over(layers[i], bg);
+  return bg;
+}
+
+/** Below this contrast with what's behind it, the dot gets a ring. */
+export const RING_BELOW = 1.5;
+
 const round = (v, d = 0) => {
   const f = 10 ** d;
   const x = Math.round(v * f) / f;
@@ -127,6 +176,23 @@ export function apply(ctx) {
   }
 
   function Swatch({ spec }) {
+    const pillRef = React.useRef(null);
+    const [ring, setRing] = React.useState(true);
+    React.useEffect(() => {
+      const el = pillRef.current;
+      if (!el) return undefined;
+      const measure = () => {
+        const bg = effectiveBackground(el);
+        let dot = rgba(spec.color);
+        if (dot.a < 1) dot = over(dot, spec.backdrop ? rgba(spec.backdrop) : bg);
+        setRing(contrast(dot, bg) < RING_BELOW);
+      };
+      measure();
+      // Re-check when the theme flips (Buzz toggles html.dark).
+      const observer = new MutationObserver(measure);
+      observer.observe(document.documentElement, { attributes: true, attributeFilter: ["class", "style"] });
+      return () => observer.disconnect();
+    }, [spec.color, spec.backdrop]);
     const fill = `linear-gradient(${spec.color}, ${spec.color})`;
     const isHex = spec.label === spec.color;
     const plainTitle = formats(spec.color).map(([n, v]) => `${n}  ${v}`).join("\n")
@@ -136,6 +202,7 @@ export function apply(ctx) {
     const body = h(
       "span",
       {
+        ref: pillRef,
         tabIndex: 0,
         title: ui?.Tooltip ? undefined : plainTitle,
         style: {
@@ -161,7 +228,8 @@ export function apply(ctx) {
           height: "1em",
           borderRadius: "50%",
           background: `${fill}, ${spec.backdrop ? `linear-gradient(${spec.backdrop}, ${spec.backdrop})` : CHECKER}`,
-          boxShadow: "inset 0 0 0 1px var(--border-standard)",
+          // A ring only where the color would blend into what's behind it.
+          boxShadow: ring ? "inset 0 0 0 1px var(--border-standard)" : "none",
         },
       }),
       h(
