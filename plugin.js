@@ -11,7 +11,7 @@ export const inject = ["react", "conversation"];
 
 const PATTERN = /\{\{\s*swatch\s+([^{}\n]+?)\s*\}\}/gi;
 const HEX = /^#(?:[0-9a-f]{3,4}|[0-9a-f]{6}|[0-9a-f]{8})$/i;
-const CHECKER = "repeating-conic-gradient(#d4d4d4 0 25%, #ffffff 0 50%) 50% / 6px 6px";
+const CHECKER = "repeating-conic-gradient(#d4d4d4 0 25%, #ffffff 0 50%) 50% / 5px 5px";
 
 /** Parse a whole {{swatch …}}; returns null when it isn't valid syntax. */
 export function parse(text) {
@@ -131,28 +131,53 @@ export function apply(ctx) {
     const isHex = spec.label === spec.color;
     const plainTitle = formats(spec.color).map(([n, v]) => `${n}  ${v}`).join("\n")
       + (spec.backdrop ? `\nON  ${spec.backdrop.toLowerCase()}` : "");
+    // A pill like Buzz's inline code (Markdown.module.css `.document code`):
+    // the subtle filled background, with a circular chip and the label.
     const body = h(
       "span",
       {
         tabIndex: 0,
         title: ui?.Tooltip ? undefined : plainTitle,
-        style: { whiteSpace: "nowrap", cursor: "default", outline: "none" },
+        style: {
+          display: "inline-flex",
+          alignItems: "center",
+          gap: "0.35em",
+          verticalAlign: "baseline",
+          // The dot sits 2px in from the pill's left end, and 2px from its top
+          // and bottom, so it stays concentric with the rounded end.
+          height: "18px",
+          padding: "0 var(--space-1h, 6px) 0 2px",
+          borderRadius: "999px",
+          background: "var(--affordance-subtle)",
+          lineHeight: "18px",
+          whiteSpace: "nowrap",
+          cursor: "default",
+          outline: "none",
+        },
       },
       h("span", {
         "aria-hidden": "true",
         style: {
           display: "inline-block",
-          width: "1.1em",
-          height: "1.1em",
-          borderRadius: "3px",
-          verticalAlign: "-0.2em",
+          flexShrink: 0,
+          // Whole pixels and a real border: an inset shadow on a fractional
+          // 1em circle antialiased into a broken-looking ring.
+          boxSizing: "border-box",
+          width: "14px",
+          height: "14px",
+          borderRadius: "50%",
+          border: "1px solid var(--border-standard)",
           background: `${fill}, ${spec.backdrop ? `linear-gradient(${spec.backdrop}, ${spec.backdrop})` : CHECKER}`,
-          boxShadow: "inset 0 0 0 1px var(--border-standard)",
+          backgroundOrigin: "border-box",
         },
       }),
       h(
         "span",
-        { style: { marginLeft: "0.35em", ...(isHex ? { ...mono, fontSize: "0.9em" } : {}) } },
+        {
+          style: isHex
+            ? { fontFamily: "var(--font-system-mono, ui-monospace, monospace)", fontSize: "var(--text-mono-sm, 0.9em)" }
+            : { fontSize: "0.9em" },
+        },
         spec.label,
       ),
     );
