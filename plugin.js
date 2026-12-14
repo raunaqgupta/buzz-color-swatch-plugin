@@ -143,9 +143,10 @@ export function apply(ctx) {
           alignItems: "center",
           gap: "0.35em",
           verticalAlign: "baseline",
-          // The dot sets the pill's height and sits flush with its left end.
+          // The dot sits 2px in from the pill's left end, and 2px from its top
+          // and bottom, so it stays concentric with the rounded end.
           height: "18px",
-          padding: "0 var(--space-1h, 6px) 0 0",
+          padding: "0 var(--space-1h, 6px) 0 2px",
           borderRadius: "999px",
           background: "var(--affordance-subtle)",
           lineHeight: "18px",
@@ -162,8 +163,8 @@ export function apply(ctx) {
           // Whole pixels and a real border: an inset shadow on a fractional
           // 1em circle antialiased into a broken-looking ring.
           boxSizing: "border-box",
-          width: "18px",
-          height: "18px",
+          width: "14px",
+          height: "14px",
           borderRadius: "50%",
           border: "1px solid var(--border-standard)",
           background: `${fill}, ${spec.backdrop ? `linear-gradient(${spec.backdrop}, ${spec.backdrop})` : CHECKER}`,
