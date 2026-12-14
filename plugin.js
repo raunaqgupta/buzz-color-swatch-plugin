@@ -224,12 +224,16 @@ export function apply(ctx) {
         style: {
           display: "inline-block",
           flexShrink: 0,
-          width: "1em",
-          height: "1em",
+          // Whole pixels and a real border: an inset shadow on a fractional
+          // 1em circle antialiased into a broken-looking ring.
+          boxSizing: "border-box",
+          width: "12px",
+          height: "12px",
           borderRadius: "50%",
+          border: `1px solid ${ring ? "var(--border-standard)" : "transparent"}`,
           background: `${fill}, ${spec.backdrop ? `linear-gradient(${spec.backdrop}, ${spec.backdrop})` : CHECKER}`,
-          // A ring only where the color would blend into what's behind it.
-          boxShadow: ring ? "inset 0 0 0 1px var(--border-standard)" : "none",
+          // The fill runs under a transparent border, so ringless dots stay round.
+          backgroundOrigin: "border-box",
         },
       }),
       h(
