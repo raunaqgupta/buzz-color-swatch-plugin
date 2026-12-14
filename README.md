@@ -1,6 +1,6 @@
 # Color swatches for Buzz
 
-A Buzz plugin that renders inline color swatches in messages. It works in prose, lists and Markdown table cells.
+A Buzz plugin that renders inline color swatches in messages: a pill with a circular color chip and a label, styled like inline code. It works in prose, lists and Markdown table cells.
 
 ```text
 {{swatch #3a7bd5}}                   chip + the hex

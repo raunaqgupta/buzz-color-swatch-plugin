@@ -11,7 +11,7 @@ export const inject = ["react", "conversation"];
 
 const PATTERN = /\{\{\s*swatch\s+([^{}\n]+?)\s*\}\}/gi;
 const HEX = /^#(?:[0-9a-f]{3,4}|[0-9a-f]{6}|[0-9a-f]{8})$/i;
-const CHECKER = "repeating-conic-gradient(#d4d4d4 0 25%, #ffffff 0 50%) 50% / 6px 6px";
+const CHECKER = "repeating-conic-gradient(#d4d4d4 0 25%, #ffffff 0 50%) 50% / 5px 5px";
 
 /** Parse a whole {{swatch …}}; returns null when it isn't valid syntax. */
 export function parse(text) {
@@ -131,28 +131,46 @@ export function apply(ctx) {
     const isHex = spec.label === spec.color;
     const plainTitle = formats(spec.color).map(([n, v]) => `${n}  ${v}`).join("\n")
       + (spec.backdrop ? `\nON  ${spec.backdrop.toLowerCase()}` : "");
+    // A pill like Buzz's inline code (Markdown.module.css `.document code`):
+    // the subtle filled background, with a circular chip and the label.
     const body = h(
       "span",
       {
         tabIndex: 0,
         title: ui?.Tooltip ? undefined : plainTitle,
-        style: { whiteSpace: "nowrap", cursor: "default", outline: "none" },
+        style: {
+          display: "inline-flex",
+          alignItems: "center",
+          gap: "0.35em",
+          verticalAlign: "baseline",
+          padding: "var(--space-half, 2px) var(--space-1h, 6px) var(--space-half, 2px) var(--space-half, 2px)",
+          borderRadius: "999px",
+          background: "var(--affordance-subtle)",
+          lineHeight: 1.2,
+          whiteSpace: "nowrap",
+          cursor: "default",
+          outline: "none",
+        },
       },
       h("span", {
         "aria-hidden": "true",
         style: {
           display: "inline-block",
-          width: "1.1em",
-          height: "1.1em",
-          borderRadius: "3px",
-          verticalAlign: "-0.2em",
+          flexShrink: 0,
+          width: "1em",
+          height: "1em",
+          borderRadius: "50%",
           background: `${fill}, ${spec.backdrop ? `linear-gradient(${spec.backdrop}, ${spec.backdrop})` : CHECKER}`,
           boxShadow: "inset 0 0 0 1px var(--border-standard)",
         },
       }),
       h(
         "span",
-        { style: { marginLeft: "0.35em", ...(isHex ? { ...mono, fontSize: "0.9em" } : {}) } },
+        {
+          style: isHex
+            ? { fontFamily: "var(--font-system-mono, ui-monospace, monospace)", fontSize: "var(--text-mono-sm, 0.9em)" }
+            : { fontSize: "0.9em" },
+        },
         spec.label,
       ),
     );
